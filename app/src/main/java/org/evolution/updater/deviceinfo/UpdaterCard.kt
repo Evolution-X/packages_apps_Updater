@@ -5,7 +5,6 @@
 
 package org.evolution.updater.deviceinfo
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -22,7 +21,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.android.settingslib.spa.debug.UiModePreviews
@@ -31,6 +29,7 @@ import com.android.settingslib.spa.framework.theme.SettingsShape.CornerExtraLarg
 import com.android.settingslib.spa.framework.theme.SettingsSpace
 import com.android.settingslib.spa.framework.theme.SettingsTheme
 import org.evolution.updater.R
+import org.evolution.updater.ui.EvolutionLogoGlow
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -53,8 +52,7 @@ fun UpdaterCard(
         ),
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            Image(
-                painter = painterResource(R.drawable.ic_evolution_logo),
+            EvolutionLogoGlow(
                 contentDescription = stringResource(R.string.brand_name),
                 modifier = Modifier
                     .fillMaxWidth()
