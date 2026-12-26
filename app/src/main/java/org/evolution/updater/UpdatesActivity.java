@@ -12,9 +12,11 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.ServiceConnection;
+import android.content.pm.ActivityInfo;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.IBinder;
+import android.view.WindowManager;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -96,13 +98,9 @@ public class UpdatesActivity extends UpdatesScaffoldActivity implements UpdateIm
     }
 
     @Override
-    protected void onPause() {
-        if (getImportDialogVisible()) {
-            setImportDialogVisible(false);
-            mUpdateImporter.stopImport();
-        }
-
-        super.onPause();
+    protected void onDestroy() {
+        mUpdateImporter.stopImport();
+        super.onDestroy();
     }
 
     @Override
@@ -133,11 +131,16 @@ public class UpdatesActivity extends UpdatesScaffoldActivity implements UpdateIm
 
     @Override
     public void onImportStarted() {
+        // A new configuration or a closed activity would cancel the import
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LOCKED);
         setImportDialogVisible(true);
     }
 
     @Override
     public void onImportCompleted(Update update) {
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
         setImportDialogVisible(false);
 
         if (update == null) {

@@ -337,6 +337,13 @@ public class UpdaterController {
         mUpdatesLocalDataSource.addUpdate(localUpdate);
     }
 
+    public void removeLocalUpdate() {
+        mUpdatesLocalDataSource.removeUpdate(Update.LOCAL_ID);
+        if (mDownloads.remove(Update.LOCAL_ID) != null) {
+            notifyUpdateDelete(Update.LOCAL_ID);
+        }
+    }
+
     public boolean addUpdate(final Update updateInfo, boolean availableOnline) {
         Log.d(TAG, "Adding download: " + updateInfo.getDownloadId());
         if (mDownloads.containsKey(updateInfo.getDownloadId())) {
