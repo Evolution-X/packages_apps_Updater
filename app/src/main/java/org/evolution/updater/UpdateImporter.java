@@ -76,6 +76,7 @@ public class UpdateImporter {
         workingThread = new Thread(() -> {
             File importedFile = null;
             try {
+                removePreviousUpdate();
                 importedFile = importFile(uri);
                 verifyPackage(importedFile);
 
@@ -106,6 +107,15 @@ public class UpdateImporter {
                 callbacks.onImportCompleted(update);
             }
         });
+    }
+
+    /** The new package replaces the file of the previous one, so do not offer that any longer. */
+    private void removePreviousUpdate() throws IOException {
+        final UpdaterController controller = UpdaterController.getInstance(activity);
+        if (controller.isInstallingUpdate(Update.LOCAL_ID)) {
+            throw new IOException("The previous local update is being installed");
+        }
+        controller.removeLocalUpdate();
     }
 
     @SuppressLint("SetWorldReadable")
