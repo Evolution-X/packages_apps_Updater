@@ -28,6 +28,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class UpdaterController {
@@ -54,6 +55,7 @@ public class UpdaterController {
 
     private int mActiveDownloads = 0;
     private final Set<String> mVerifyingUpdates = new HashSet<>();
+    private final CompletableFuture<Void> mLoaded = new CompletableFuture<>();
 
     public static synchronized UpdaterController getInstance(Context context) {
         if (sUpdaterController == null) {
@@ -81,12 +83,21 @@ public class UpdaterController {
         mContext = context.getApplicationContext();
 
         new Thread(() -> {
-            Utils.cleanupDownloadsDir(context, userPreferencesRepository);
-            for (Update update : mUpdatesLocalDataSource.getUpdates()) {
-                addUpdate(update, false);
+            try {
+                Utils.cleanupDownloadsDir(context, userPreferencesRepository);
+                for (Update update : mUpdatesLocalDataSource.getUpdates()) {
+                    addUpdate(update, false);
+                }
+            } finally {
+                mLoaded.complete(null);
             }
             mSystemUpdateInfoPublisher.publish();
         }).start();
+    }
+
+    /** Runs the action on the main thread as soon as the stored updates are known. */
+    void runWhenLoaded(Runnable action) {
+        mLoaded.thenRunAsync(action, mContext.getMainExecutor());
     }
 
     private static class DownloadEntry {
